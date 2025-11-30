@@ -1,26 +1,36 @@
 # Home Library Service
 
-## Prerequisites
+## Download and installation 
 
-- Git - [Download & Install Git](https://git-scm.com/downloads).
-- Node.js - [Download & Install Node.js](https://nodejs.org/en/download/) and the npm package manager.
-
-## Downloading
-
+- Clone the repo locally: 
 ```
-git clone {repository URL}
+git clone git@github.com:chmdln/nodejs2025Q2-service.git
 ```
 
-## Installing NPM modules
-
+- Navigate to project folder: 
 ```
-npm install
+cd nodejs2025Q2-service
+```
+
+- Install dependencies: 
+```
+npm ci
+```
+
+- Create .env file (adjust values if needed).
+```
+cp .env.example .env 
 ```
 
 ## Running application
 
+- To run the application in development mode: 
 ```
-npm start
+npm run start:dev 
+```
+- To run the application in production mode: 
+```
+npm run start:prod
 ```
 
 After starting the app on port (4000 as default) you can open
@@ -29,44 +39,22 @@ For more information about OpenAPI/Swagger please visit https://swagger.io/.
 
 ## Testing
 
-After application running open new terminal and enter:
-
-To run all tests without authorization
-
+**Make sure the application is running**. Open a new terminal window and enter:
+- To run all test suites: 
 ```
 npm run test
 ```
 
-To run only one of all test suites
-
+- To run only one of all test suites
 ```
 npm run test -- <path to suite>
 ```
 
-To run all test with authorization
+Notes:
 
-```
-npm run test:auth
-```
+Node version used: 24.11.0
 
-To run only specific test suite with authorization
 
-```
-npm run test:auth -- <path to suite>
-```
+For detailed instructions, refer to the README.md of the template repo: 
+https://github.com/rolling-scopes-school/nodejs-course-template#readme
 
-### Auto-fix and format
-
-```
-npm run lint
-```
-
-```
-npm run format
-```
-
-### Debugging in VSCode
-
-Press <kbd>F5</kbd> to debug.
-
-For more information, visit: https://code.visualstudio.com/docs/editor/debugging
