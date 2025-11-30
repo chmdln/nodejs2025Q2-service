@@ -1,4 +1,10 @@
-import { IsString, IsNotEmpty, IsUUID, IsNumber, IsOptional } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsUUID,
+  IsNumber,
+  IsOptional,
+} from 'class-validator';
 
 export class CreateAlbumDto {
   @IsString()

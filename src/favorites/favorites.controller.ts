@@ -43,5 +43,4 @@ export class FavoritesController {
   deleteArtist(@Param('id') id: string): void {
     return this.favoritesService.deleteArtist(id);
   }
-  
 }

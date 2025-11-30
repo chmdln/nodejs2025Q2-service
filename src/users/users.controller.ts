@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Put, HttpCode } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Delete,
+  Put,
+  HttpCode,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdatePasswordDto } from './dto/update-user.dto';
@@ -15,7 +24,7 @@ export class UsersController {
 
   @Get(':id')
   findOne(@Param('id') id: string): Omit<User, 'password'> {
-    return this.usersService.findOne(id); 
+    return this.usersService.findOne(id);
   }
 
   @Post()
@@ -23,10 +32,10 @@ export class UsersController {
     return this.usersService.create(createUserDto);
   }
 
-  @Put(':id') 
+  @Put(':id')
   update(
-    @Param('id') id: string, 
-    @Body() updatePasswordDto: UpdatePasswordDto
+    @Param('id') id: string,
+    @Body() updatePasswordDto: UpdatePasswordDto,
   ): Omit<User, 'password'> {
     return this.usersService.update(id, updatePasswordDto);
   }
@@ -34,6 +43,6 @@ export class UsersController {
   @Delete(':id')
   @HttpCode(204)
   remove(@Param('id') id: string): void {
-    this.usersService.remove(id); 
+    this.usersService.remove(id);
   }
 }

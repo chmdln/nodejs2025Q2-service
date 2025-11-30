@@ -10,10 +10,8 @@ import { users } from '../storage/database';
 import { randomUUID } from 'crypto';
 import { User } from './entities/user.entity';
 
-
 @Injectable()
 export class UsersService {
-
   private validateUuid(id: string): void {
     const uuidv4Check =
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -22,10 +20,11 @@ export class UsersService {
       throw new BadRequestException('Invalid user id');
     }
   }
-  
-  private sanitize(user: any): Omit<User, 'password'> {
-    const { password, ...rest } = user;
-    return rest;
+
+  private sanitize(user: User): Omit<User, 'password'> {
+    const copy = { ...user };
+    delete copy.password;
+    return copy;
   }
 
   create(createUserDto: CreateUserDto): Omit<User, 'password'> {
@@ -59,15 +58,18 @@ export class UsersService {
     return this.sanitize(user);
   }
 
-  update(id: string, updatePasswordDto: UpdatePasswordDto): Omit<User, 'password'> {
+  update(
+    id: string,
+    updatePasswordDto: UpdatePasswordDto,
+  ): Omit<User, 'password'> {
     this.validateUuid(id);
 
     const { oldPassword, newPassword } = updatePasswordDto;
     if (!oldPassword || !newPassword) {
       throw new BadRequestException('Missing required fields');
     }
-    
-    const user = users.find(u => u.id === id);
+
+    const user = users.find((u) => u.id === id);
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -82,7 +84,6 @@ export class UsersService {
     user.updatedAt = now > user.updatedAt ? now : user.updatedAt + 1;
     return this.sanitize(user);
   }
-
 
   remove(id: string): void {
     this.validateUuid(id);

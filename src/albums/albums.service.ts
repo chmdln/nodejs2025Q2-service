@@ -1,4 +1,8 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateAlbumDto } from './dto/create-album.dto';
 import { UpdateAlbumDto } from './dto/update-album.dto';
 import { Album } from './entities/album.entity';
@@ -9,7 +13,8 @@ export class AlbumsService {
   private validateUuid(id: string): void {
     const uuidv4Check =
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    if (!uuidv4Check.test(id)) throw new BadRequestException('Invalid album id');
+    if (!uuidv4Check.test(id))
+      throw new BadRequestException('Invalid album id');
   }
 
   findAll(): Album[] {
@@ -46,7 +51,7 @@ export class AlbumsService {
   update(id: string, updateAlbumDto: UpdateAlbumDto): Album {
     this.validateUuid(id);
 
-    const album = albums.find(a => a.id === id);
+    const album = albums.find((a) => a.id === id);
     if (!album) {
       throw new NotFoundException('Album not found');
     }
@@ -58,7 +63,11 @@ export class AlbumsService {
     if (year !== undefined && typeof year !== 'number') {
       throw new BadRequestException('Invalid year');
     }
-    if (artistId !== undefined && typeof artistId !== 'string' && artistId !== null) {
+    if (
+      artistId !== undefined &&
+      typeof artistId !== 'string' &&
+      artistId !== null
+    ) {
       throw new BadRequestException('Invalid artistId');
     }
 
@@ -69,20 +78,19 @@ export class AlbumsService {
   remove(id: string): void {
     this.validateUuid(id);
 
-    const index = albums.findIndex(a => a.id === id);
+    const index = albums.findIndex((a) => a.id === id);
     if (index === -1) {
       throw new NotFoundException('Album not found');
     }
 
     albums.splice(index, 1);
-    
-    favorites.albums = favorites.albums.filter(albumId => albumId !== id);
 
-    tracks.forEach(track => {
+    favorites.albums = favorites.albums.filter((albumId) => albumId !== id);
+
+    tracks.forEach((track) => {
       if (track.albumId === id) {
         track.albumId = null;
       }
     });
-     
   }
 }

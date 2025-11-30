@@ -1,34 +1,33 @@
-import { 
-  Injectable, 
-  BadRequestException, 
-  NotFoundException, 
-  UnprocessableEntityException 
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
-import { Favorites, FavoritesResponse } from './entities/favorite.entity';
+import { FavoritesResponse } from './entities/favorite.entity';
 import { artists, albums, tracks, favorites } from '../storage/database';
 
 @Injectable()
 export class FavoritesService {
-
   private validateUuid(id: string): void {
     const uuidv4Check =
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     if (!uuidv4Check.test(id)) {
-      throw new BadRequestException('Invalid id'); // modify message 
+      throw new BadRequestException('Invalid id'); // modify message
     }
   }
 
   findAll(): FavoritesResponse {
     return {
-      artists: artists.filter(a => favorites.artists.includes(a.id)),
-      albums: albums.filter(a => favorites.albums.includes(a.id)),
-      tracks: tracks.filter(t => favorites.tracks.includes(t.id)),
+      artists: artists.filter((a) => favorites.artists.includes(a.id)),
+      albums: albums.filter((a) => favorites.albums.includes(a.id)),
+      tracks: tracks.filter((t) => favorites.tracks.includes(t.id)),
     };
   }
 
-  addTrack(id: string): { message: string }  {
+  addTrack(id: string): { message: string } {
     this.validateUuid(id);
-    const track = tracks.find(t => t.id === id);
+    const track = tracks.find((t) => t.id === id);
     if (!track) {
       throw new UnprocessableEntityException('Track does not exist');
     }
@@ -49,8 +48,8 @@ export class FavoritesService {
   }
 
   addAlbum(id: string): { message: string } {
-    this.validateUuid(id); 
-    const album = albums.find(a => a.id === id);
+    this.validateUuid(id);
+    const album = albums.find((a) => a.id === id);
     if (!album) {
       throw new UnprocessableEntityException('Album does not exist'); // ???
     }
@@ -72,7 +71,7 @@ export class FavoritesService {
 
   addArtist(id: string): { message: string } {
     this.validateUuid(id);
-    const artist = artists.find(a => a.id === id);
+    const artist = artists.find((a) => a.id === id);
     if (!artist) {
       throw new UnprocessableEntityException('Artist does not exist');
     }
