@@ -78,7 +78,8 @@ export class UsersService {
 
     user.password = newPassword;
     user.version += 1;
-    user.updatedAt = Date.now();
+    const now = Date.now();
+    user.updatedAt = now > user.updatedAt ? now : user.updatedAt + 1;
     return this.sanitize(user);
   }
 
