@@ -1,5 +1,8 @@
 # Home Library Service
 
+## Docker Hub 
+- The built image is available on Docker Hub at: https://hub.docker.com/repositories/tvli
+
 ## Download and installation 
 
 - Clone the repo locally: 
@@ -7,18 +10,16 @@
 git clone git@github.com:chmdln/nodejs2025Q2-service.git
 ```
 
-- Navigate to project folder: 
+- Move the project folder to the appropriate directory for proper volume mounting: 
 ```
-!! macOS: Project should be in /Users/username/ directory
-Windows WSL2: Project should be in WSL2 filesystem (/home/username/)
-cd nodejs2025Q2-service
-```
+# macOS: Project should be in /Users/username/ directory:
+mv nodejs2025Q2-service /Users/your_username/
+cd /Users/your_username/nodejs2025Q2-service
 
-- Install dependencies: 
+# Windows WSL2: Project should be in WSL2 filesystem (/home/username/)
+mv nodejs2025Q2-service /home/your_username/
+cd /home/your_username/nodejs2025Q2-service
 ```
-npm ci
-```
-
 - Create .env file (adjust values if needed).
 ```
 cp .env.example .env 
@@ -26,17 +27,12 @@ cp .env.example .env
 
 ## Running application
 
-- To run the application in development mode: 
+- To run docker compose in detached mode: 
 ```
-npm run start:dev 
-```
-- To run the application in production mode: 
-```
-npm run start:prod
+docker-compose up -d
 ```
 
-After starting the app on port (4000 as default) you can open
-in your browser OpenAPI documentation by typing http://localhost:4000/doc/.
+After starting, you can open in your browser OpenAPI documentation by typing http://localhost:4000/doc/.
 For more information about OpenAPI/Swagger please visit https://swagger.io/.
 
 ## Testing
@@ -44,19 +40,17 @@ For more information about OpenAPI/Swagger please visit https://swagger.io/.
 **Make sure the application is running**. Open a new terminal window and enter:
 - To run all test suites: 
 ```
+cd cdnodejs2025Q2-service
 npm run test
 ```
 
-- To run only one of all test suites
+- To stop the containers: 
 ```
-npm run test -- <path to suite>
+docker-compose down
 ```
 
 Notes:
-
 Node version used: 24.11.0
 
 
-For detailed instructions, refer to the README.md of the template repo: 
-https://github.com/rolling-scopes-school/nodejs-course-template#readme
 
