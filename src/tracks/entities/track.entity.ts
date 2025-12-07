@@ -1,7 +1,40 @@
-export interface Track {
-  id: string; // uuid v4
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
+// import { Artist } from '../artists/entities/artist.entity';
+// import { Album } from '../albums/entities/album.entity';
+
+// export interface Track {
+//   id: string; // uuid v4
+//   name: string;
+//   artistId: string | null; // refers to Artist
+//   albumId: string | null; // refers to Album
+//   duration: number; // integer number
+// }
+
+
+
+@Entity('tracks')
+export class Track {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column()
   name: string;
-  artistId: string | null; // refers to Artist
-  albumId: string | null; // refers to Album
-  duration: number; // integer number
+
+  @Column({ type: 'uuid', nullable: true })
+  artistId: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  albumId: string | null;
+
+  @Column('int')
+  duration: number;
+
+  // @ManyToOne(() => Artist, (artist) => artist.tracks, { nullable: true })
+  // @JoinColumn({ name: 'artistId' })
+  // artist: Artist | null;
+
+  // @ManyToOne(() => Album, (album) => album.tracks, { nullable: true })
+  // @JoinColumn({ name: 'albumId' })
+  // album: Album | null;
 }
+

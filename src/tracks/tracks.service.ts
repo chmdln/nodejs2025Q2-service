@@ -3,14 +3,21 @@ import {
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm'
 import { CreateTrackDto } from './dto/create-track.dto';
 import { UpdateTrackDto } from './dto/update-track.dto';
 import { Track } from './entities/track.entity';
-import { tracks, favorites } from '../storage/database';
-import { randomUUID } from 'crypto';
+// import { tracks, favorites } from '../storage/database';
+// import { randomUUID } from 'crypto';
 
 @Injectable()
 export class TracksService {
+  constructor(
+      @InjectRepository(Track)
+      private readonly tracksRepository: Repository<Track>,
+  ) {}
+
   private validateUuid(id: string): void {
     const uuidv4Check =
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -19,47 +26,43 @@ export class TracksService {
     }
   }
 
-  findAll(): Track[] {
-    return tracks;
+  async findAll(): Promise<Track[]> {
+    const tracks = await this.tracksRepository.find();
+    return tracks
   }
 
-  findOne(id: string): Track {
+  async findOne(id: string): Promise<Track> {
     this.validateUuid(id);
-    const track = tracks.find((t) => t.id === id);
+    const track = await this.tracksRepository.findOne({ where: { id } });
     if (!track) {
       throw new NotFoundException('Track not found');
     }
     return track;
   }
 
-  create(createTrackDto: CreateTrackDto): Track {
+  async create(createTrackDto: CreateTrackDto): Promise<Track> {
     if (!createTrackDto.name || typeof createTrackDto.duration !== 'number') {
       throw new BadRequestException('Missing required fields');
     }
-
-    const newTrack: Track = {
-      id: randomUUID(),
+    const newTrack = this.tracksRepository.create({
       name: createTrackDto.name,
       artistId: createTrackDto.artistId ?? null,
       albumId: createTrackDto.albumId ?? null,
       duration: createTrackDto.duration,
-    };
+    });
 
-    tracks.push(newTrack);
+    await this.tracksRepository.save(newTrack);
     return newTrack;
   }
 
-  update(id: string, updateTrackDto: UpdateTrackDto): Track {
+  async update(id: string, updateTrackDto: UpdateTrackDto): Promise<Track>{
     this.validateUuid(id);
-    const track = tracks.find((t) => t.id === id);
+    const track = await this.tracksRepository.findOne({ where: { id } });
     if (!track) {
       throw new NotFoundException('Track not found');
     }
 
-    const name = updateTrackDto.name;
-    const duration = updateTrackDto.duration;
-    const artistId = updateTrackDto.artistId;
-    const albumId = updateTrackDto.albumId;
+    const { name, duration, artistId, albumId } = updateTrackDto
 
     if (
       (name !== undefined && typeof name !== 'string') ||
@@ -72,24 +75,21 @@ export class TracksService {
       throw new BadRequestException('Invalid track data');
     }
 
-    if (updateTrackDto.name !== undefined) track.name = updateTrackDto.name;
-    if (updateTrackDto.duration !== undefined)
-      track.duration = updateTrackDto.duration;
-    if (updateTrackDto.artistId !== undefined)
-      track.artistId = updateTrackDto.artistId;
-    if (updateTrackDto.albumId !== undefined)
-      track.albumId = updateTrackDto.albumId;
+    if (name !== undefined) track.name = name;
+    if (duration !== undefined) track.duration = duration;
+    if (artistId !== undefined) track.artistId = artistId;
+    if (albumId !== undefined) track.albumId = albumId;
 
+    await this.tracksRepository.save(track); 
     return track;
   }
 
-  remove(id: string): void {
+  async remove(id: string): Promise<void> {
     this.validateUuid(id);
-    const index = tracks.findIndex((t) => t.id === id);
-    if (index === -1) {
+    const track = await this.tracksRepository.findOne({ where: { id } });
+    if (!track) {
       throw new NotFoundException('Track not found');
     }
-    tracks.splice(index, 1);
-    favorites.tracks = favorites.tracks.filter((trackId) => trackId !== id);
+    await this.tracksRepository.delete(id);
   }
 }
