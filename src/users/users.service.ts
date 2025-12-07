@@ -8,8 +8,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm'
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdatePasswordDto } from './dto/update-user.dto';
-// import { users } from '../storage/database';
-// import { randomUUID } from 'crypto';
 import { User, SanitizedUser } from './entities/user.entity';
 import * as bcrypt from 'bcrypt';
 

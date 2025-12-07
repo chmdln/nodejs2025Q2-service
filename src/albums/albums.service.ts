@@ -94,8 +94,6 @@ export class AlbumsService {
     if (!album) {
       throw new NotFoundException('Album not found');
     }
-
-    // favorites.albums = favorites.albums.filter((albumId) => albumId !== id);
     await this.albumsRepository.delete(id);
   }
 }

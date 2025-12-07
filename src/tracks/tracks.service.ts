@@ -8,8 +8,6 @@ import { Repository } from 'typeorm'
 import { CreateTrackDto } from './dto/create-track.dto';
 import { UpdateTrackDto } from './dto/update-track.dto';
 import { Track } from './entities/track.entity';
-// import { tracks, favorites } from '../storage/database';
-// import { randomUUID } from 'crypto';
 
 @Injectable()
 export class TracksService {

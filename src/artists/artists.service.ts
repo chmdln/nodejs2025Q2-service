@@ -87,12 +87,5 @@ export class ArtistsService {
     }
 
     await this.artistsRepository.delete(id);
-
-    // albums.forEach((album) => {
-    //   if (album.artistId === id) album.artistId = null;
-    // });
-    // tracks.forEach((track) => {
-    //   if (track.artistId === id) track.artistId = null;
-    // });
   }
 }
