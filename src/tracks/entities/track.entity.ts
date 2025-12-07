@@ -1,5 +1,5 @@
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
-// import { Artist } from '../artists/entities/artist.entity';
+import { Artist } from '../../artists/entities/artist.entity';
 // import { Album } from '../albums/entities/album.entity';
 
 // export interface Track {
@@ -29,9 +29,10 @@ export class Track {
   @Column('int')
   duration: number;
 
-  // @ManyToOne(() => Artist, (artist) => artist.tracks, { nullable: true })
-  // @JoinColumn({ name: 'artistId' })
-  // artist: Artist | null;
+  // Relation to Artist
+  @ManyToOne(() => Artist, (artist) => artist.tracks, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'artistId' })
+  artist: Artist | null;
 
   // @ManyToOne(() => Album, (album) => album.tracks, { nullable: true })
   // @JoinColumn({ name: 'albumId' })

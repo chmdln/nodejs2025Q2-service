@@ -3,14 +3,21 @@ import {
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm'
 import { randomUUID } from 'crypto';
 import { CreateArtistDto } from './dto/create-artist.dto';
 import { UpdateArtistDto } from './dto/update-artist.dto';
 import { Artist } from './entities/artist.entity';
-import { artists, albums, tracks, favorites } from '../storage/database';
+
 
 @Injectable()
 export class ArtistsService {
+  constructor(
+      @InjectRepository(Artist)
+      private readonly artistsRepository: Repository<Artist>,
+    ) {}
+
   private validateUuid(id: string): void {
     const uuidv4Check =
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -20,41 +27,40 @@ export class ArtistsService {
     }
   }
 
-  findAll(): Artist[] {
+  async findAll(): Promise<Artist[]> {
+    const artists = await this.artistsRepository.find();
     return artists;
   }
 
-  findOne(id: string): Artist {
+  async findOne(id: string): Promise<Artist> {
     this.validateUuid(id);
-    const artist = artists.find((a) => a.id === id);
+    const artist = await this.artistsRepository.findOne({ where: { id } });
     if (!artist) {
       throw new NotFoundException('Artist not found');
     }
     return artist;
   }
 
-  create(createArtistDto: CreateArtistDto): Artist {
-    const name = createArtistDto.name;
-    const grammy = createArtistDto.grammy;
-
+  async create(createArtistDto: CreateArtistDto): Promise<Artist> {
+    const { name, grammy } = createArtistDto; 
+    
     if (!name || typeof name !== 'string' || typeof grammy !== 'boolean') {
       throw new BadRequestException('Missing or invalid required fields');
     }
 
-    const artist: Artist = {
-      id: randomUUID(),
+    const newArtist = this.artistsRepository.create({
       name,
       grammy,
-    };
+    });
 
-    artists.push(artist);
-    return artist;
+    await this.artistsRepository.save(newArtist);
+    return newArtist;
   }
 
-  update(id: string, updateArtistDto: UpdateArtistDto): Artist {
+  async update(id: string, updateArtistDto: UpdateArtistDto): Promise<Artist> {
     this.validateUuid(id);
 
-    const artist = artists.find((a) => a.id === id);
+    const artist = await this.artistsRepository.findOne({ where: { id } });
     if (!artist) {
       throw new NotFoundException('Artist not found');
     }
@@ -69,25 +75,25 @@ export class ArtistsService {
 
     if (name !== undefined) artist.name = name;
     if (grammy !== undefined) artist.grammy = grammy;
+    await this.artistsRepository.save(artist);
     return artist;
   }
 
-  remove(id: string): void {
+  async remove(id: string): Promise<void> {
     this.validateUuid(id);
 
-    const index = artists.findIndex((a) => a.id === id);
-    if (index === -1) {
+    const artist = await this.artistsRepository.findOne({ where: { id } });
+    if (!artist) {
       throw new NotFoundException('Artist not found');
     }
 
-    artists.splice(index, 1);
-    favorites.artists = favorites.artists.filter((a) => a !== id);
+    await this.artistsRepository.delete(id);
 
-    albums.forEach((album) => {
-      if (album.artistId === id) album.artistId = null;
-    });
-    tracks.forEach((track) => {
-      if (track.artistId === id) track.artistId = null;
-    });
+    // albums.forEach((album) => {
+    //   if (album.artistId === id) album.artistId = null;
+    // });
+    // tracks.forEach((track) => {
+    //   if (track.artistId === id) track.artistId = null;
+    // });
   }
 }

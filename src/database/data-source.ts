@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import * as dotenv from 'dotenv';
 import { User } from '../users/entities/user.entity';
 import { Track } from '../tracks/entities/track.entity';
+import { Artist } from '../artists/entities/artist.entity'
 
 dotenv.config();
 
@@ -13,7 +14,7 @@ export const AppDataSource = new DataSource({
   username: process.env.POSTGRES_USER,
   password: process.env.POSTGRES_PASSWORD,
   database: process.env.POSTGRES_DB,
-  entities: [User, Track],
+  entities: [User, Track, Artist],
   migrations: ['src/database/migrations/*.ts'],
   synchronize: false,
   // logging: true,
