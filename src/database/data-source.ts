@@ -6,18 +6,20 @@ import { Track } from '../tracks/entities/track.entity';
 import { Artist } from '../artists/entities/artist.entity'; 
 import { Album } from '../albums/entities/album.entity'; 
 import { Favorite } from '../favorites/entities/favorite.entity';
+import { join } from 'node:path';
 
 dotenv.config();
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
-  host: process.env.POSTGRES_HOST,
-  port: parseInt(process.env.POSTGRES_PORT),
-  username: process.env.POSTGRES_USER,
-  password: process.env.POSTGRES_PASSWORD,
-  database: process.env.POSTGRES_DB,
+  host: process.env.DATABASE_HOST!,
+  port: parseInt(process.env.DATABASE_PORT!),
+  username: process.env.DATABASE_USER!,
+  password: process.env.DATABASE_PASSWORD!,
+  database: process.env.DATABASE_NAME!,
   entities: [User, Track, Artist, Album, Favorite],
-  migrations: ['src/database/migrations/*.ts'],
+  // migrations: ['src/database/migrations/*.ts'],
+  migrations: [join(__dirname, 'migrations', '*.ts')],
   synchronize: false,
   // logging: true,
 });

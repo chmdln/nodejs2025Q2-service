@@ -9,6 +9,8 @@ git clone git@github.com:chmdln/nodejs2025Q2-service.git
 
 - Navigate to project folder: 
 ```
+!! macOS: Project should be in /Users/username/ directory
+Windows WSL2: Project should be in WSL2 filesystem (/home/username/)
 cd nodejs2025Q2-service
 ```
 
