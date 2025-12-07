@@ -20,7 +20,9 @@ import { FavoritesModule } from './favorites/favorites.module';
       password: process.env.POSTGRES_PASSWORD,
       database: process.env.POSTGRES_DB,
       autoLoadEntities: true,
-      synchronize: true, // only for dev
+      // synchronize: true, // only for dev
+      synchronize: false,
+      // logging: true,
     }),
 
     UsersModule,
