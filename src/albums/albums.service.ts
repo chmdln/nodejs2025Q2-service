@@ -3,13 +3,24 @@ import {
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm'
 import { CreateAlbumDto } from './dto/create-album.dto';
 import { UpdateAlbumDto } from './dto/update-album.dto';
 import { Album } from './entities/album.entity';
-import { albums, tracks, favorites } from '../storage/database';
+import { Track } from '../tracks/entities/track.entity';  
+
 
 @Injectable()
 export class AlbumsService {
+  constructor(
+    @InjectRepository(Album)
+    private readonly albumsRepository: Repository<Album>,
+
+    @InjectRepository(Track)
+    private readonly tracksRepository: Repository<Track>,
+  ) {}
+
   private validateUuid(id: string): void {
     const uuidv4Check =
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -17,41 +28,41 @@ export class AlbumsService {
       throw new BadRequestException('Invalid album id');
   }
 
-  findAll(): Album[] {
+  async findAll(): Promise<Album[]> {
+    const albums = await this.albumsRepository.find();
     return albums;
   }
 
-  findOne(id: string): Album {
+  async findOne(id: string): Promise<Album> {
     this.validateUuid(id);
-    const album = albums.find((album) => album.id === id);
+    const album = await this.albumsRepository.findOne({ where: { id } });
     if (!album) {
       throw new NotFoundException('Album not found');
     }
     return album;
   }
 
-  create(createAlbumDto: CreateAlbumDto): Album {
+  async create(createAlbumDto: CreateAlbumDto): Promise<Album> {
     const { name, year, artistId } = createAlbumDto;
 
     if (!name || typeof name !== 'string' || typeof year !== 'number') {
       throw new BadRequestException('Missing or invalid required fields');
     }
 
-    const newAlbum: Album = {
-      id: crypto.randomUUID(),
+    const newAlbum = this.albumsRepository.create({
       name,
       year,
       artistId: artistId ?? null,
-    };
+    });
 
-    albums.push(newAlbum);
+    await this.albumsRepository.save(newAlbum);
     return newAlbum;
   }
 
-  update(id: string, updateAlbumDto: UpdateAlbumDto): Album {
+  async update(id: string, updateAlbumDto: UpdateAlbumDto): Promise<Album> {
     this.validateUuid(id);
 
-    const album = albums.find((a) => a.id === id);
+    const album = await this.albumsRepository.findOne({ where: { id } });
     if (!album) {
       throw new NotFoundException('Album not found');
     }
@@ -72,25 +83,19 @@ export class AlbumsService {
     }
 
     Object.assign(album, updateAlbumDto);
+    await this.albumsRepository.save(album);
     return album;
   }
 
-  remove(id: string): void {
+  async remove(id: string): Promise<void> {
     this.validateUuid(id);
 
-    const index = albums.findIndex((a) => a.id === id);
-    if (index === -1) {
+    const album = await this.albumsRepository.findOne({ where: { id } });
+    if (!album) {
       throw new NotFoundException('Album not found');
     }
 
-    albums.splice(index, 1);
-
-    favorites.albums = favorites.albums.filter((albumId) => albumId !== id);
-
-    tracks.forEach((track) => {
-      if (track.albumId === id) {
-        track.albumId = null;
-      }
-    });
+    // favorites.albums = favorites.albums.filter((albumId) => albumId !== id);
+    await this.albumsRepository.delete(id);
   }
 }
