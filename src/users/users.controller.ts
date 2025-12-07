@@ -11,38 +11,39 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdatePasswordDto } from './dto/update-user.dto';
-import { User } from './entities/user.entity';
+import { SanitizedUser } from './entities/user.entity';
+
 
 @Controller('user')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  findAll(): Omit<User, 'password'>[] {
+  async findAll(): Promise<SanitizedUser[]> {
     return this.usersService.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Omit<User, 'password'> {
+  async findOne(@Param('id') id: string): Promise<SanitizedUser> {
     return this.usersService.findOne(id);
   }
 
   @Post()
-  create(@Body() createUserDto: CreateUserDto): Omit<User, 'password'> {
+  async create(@Body() createUserDto: CreateUserDto): Promise<SanitizedUser> {
     return this.usersService.create(createUserDto);
   }
 
   @Put(':id')
-  update(
+  async update(
     @Param('id') id: string,
     @Body() updatePasswordDto: UpdatePasswordDto,
-  ): Omit<User, 'password'> {
+  ): Promise<SanitizedUser> {
     return this.usersService.update(id, updatePasswordDto);
   }
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id') id: string): void {
-    this.usersService.remove(id);
+  async remove(@Param('id') id: string): Promise<void> {
+    await this.usersService.remove(id);
   }
 }
