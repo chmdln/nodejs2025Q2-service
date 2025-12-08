@@ -49,8 +49,5 @@ npm run test
 docker-compose down
 ```
 
-Notes:
-Node version used: 24.11.0
-
 
 
