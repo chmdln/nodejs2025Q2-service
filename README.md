@@ -1,72 +1,53 @@
 # Home Library Service
 
-## Prerequisites
+## Docker Hub 
+- The built image is available on Docker Hub at: https://hub.docker.com/repositories/tvli
 
-- Git - [Download & Install Git](https://git-scm.com/downloads).
-- Node.js - [Download & Install Node.js](https://nodejs.org/en/download/) and the npm package manager.
+## Download and installation 
 
-## Downloading
-
+- Clone the repo locally: 
 ```
-git clone {repository URL}
+git clone git@github.com:chmdln/nodejs2025Q2-service.git
 ```
 
-## Installing NPM modules
-
+- Move the project folder to the appropriate directory for proper volume mounting: 
 ```
-npm install
+# macOS: Project should be in /Users/username/ directory:
+mv nodejs2025Q2-service /Users/your_username/
+cd /Users/your_username/nodejs2025Q2-service
+
+# Windows WSL2: Project should be in WSL2 filesystem (/home/username/)
+mv nodejs2025Q2-service /home/your_username/
+cd /home/your_username/nodejs2025Q2-service
+```
+- Create .env file (adjust values if needed).
+```
+cp .env.example .env 
 ```
 
 ## Running application
 
+- To run docker compose in detached mode: 
 ```
-npm start
+docker-compose up -d
 ```
 
-After starting the app on port (4000 as default) you can open
-in your browser OpenAPI documentation by typing http://localhost:4000/doc/.
+After starting, you can open in your browser OpenAPI documentation by typing http://localhost:4000/doc/.
 For more information about OpenAPI/Swagger please visit https://swagger.io/.
 
 ## Testing
 
-After application running open new terminal and enter:
-
-To run all tests without authorization
-
+**Make sure the application is running**. Open a new terminal window and enter:
+- To run all test suites: 
 ```
+cd cdnodejs2025Q2-service
 npm run test
 ```
 
-To run only one of all test suites
-
+- To stop the containers: 
 ```
-npm run test -- <path to suite>
-```
-
-To run all test with authorization
-
-```
-npm run test:auth
+docker-compose down
 ```
 
-To run only specific test suite with authorization
 
-```
-npm run test:auth -- <path to suite>
-```
 
-### Auto-fix and format
-
-```
-npm run lint
-```
-
-```
-npm run format
-```
-
-### Debugging in VSCode
-
-Press <kbd>F5</kbd> to debug.
-
-For more information, visit: https://code.visualstudio.com/docs/editor/debugging
